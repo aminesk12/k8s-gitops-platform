@@ -35,7 +35,7 @@ jobs:
           helm lint argocd/apps
           for env in dev prod; do
             args=(-f environments/$env/values.yaml -f environments/$env/image.yaml)
-            helm lint --strict charts/headway-api "${args[@]}"
+            helm lint --strict charts/headway-api "${args[@]}" >&2   # keep it out of the file
             helm template headway-$env charts/headway-api -n headway-$env "${args[@]}"
           done > rendered.yaml
           docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -kubernetes-version 1.37.0 -ignore-missing-schemas - < rendered.yaml
