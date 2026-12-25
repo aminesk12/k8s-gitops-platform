@@ -1,10 +1,10 @@
-FROM python:3.13-alpine AS build
+FROM python:3.15-alpine AS build
 WORKDIR /build
 COPY requirements.txt .
 RUN python -m venv /venv && /venv/bin/pip install --no-cache-dir --require-hashes -r requirements.txt \
     && /venv/bin/pip uninstall -y pip
 
-FROM python:3.13-alpine
+FROM python:3.15-alpine
 # Latest security fixes, and no package installer in the final image
 RUN apk upgrade --no-cache && pip uninstall -y pip && adduser -D -u 10001 app
 COPY --from=build /venv /venv
