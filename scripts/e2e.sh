@@ -66,8 +66,12 @@ forward monitoring svc/monitoring-prometheus 9090:9090
 query() { curl -fsS localhost:9090/api/v1/query --data-urlencode "query=$1" | jq -r '.data.result[0].value[1] // "0"'; }
 scraped() { [ "$(query 'sum(up{namespace="headway-prod",service="headway-api"})')" -ge 2 ] && [ "$(query 'sum(http_requests_total{namespace="headway-prod",route="/v1/headways"})')" -ge 1 ]; }
 retry 30 scraped
-alerts=$(curl -fsS 'localhost:9090/api/v1/rules?type=alert' | jq '[.data.groups[] | select(.name | startswith("headway-api.")) | .rules[] | select(.health == "ok")] | length')
-[ "$alerts" = 6 ] || { echo "expected 6 healthy alerts, got $alerts"; exit 1; }
+# A new rule has no health until its first evaluation, up to 30 s after loading
+alerts_healthy() {
+  local n; n=$(curl -fsS 'localhost:9090/api/v1/rules?type=alert' | jq '[.data.groups[] | select(.name | startswith("headway-api.")) | .rules[] | select(.health == "ok")] | length')
+  echo "$n of 6 alerts healthy"; [ "$n" = 6 ]
+}
+retry 24 alerts_healthy
 
 step "Every dashboard panel has data"
 forward monitoring svc/grafana 3000:80
