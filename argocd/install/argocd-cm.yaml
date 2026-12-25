@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+data:
+  timeout.reconciliation: 60s
+  # Argo CD does not report the health of child Applications by default. Without
+  # this, sync waves would not wait for monitoring before deploying the API.
+  resource.customizations.health.argoproj.io_Application: |
+    hs = {status = "Progressing", message = ""}
+    if obj.status ~= nil and obj.status.health ~= nil then
+      hs.status = obj.status.health.status or "Progressing"
+      hs.message = obj.status.health.message or ""
+    end
+    return hs

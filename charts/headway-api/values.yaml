@@ -1,0 +1,20 @@
+# Defaults shared by every environment. Overrides live in environments/.
+environment: local
+image:
+  repository: ghcr.io/aminesk12/headway-api
+  tag: ""            # required: set in environments/<env>/image.yaml
+replicas: 1          # ignored when autoscaling is on
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUPercent: 70
+resources:
+  requests: {cpu: 50m, memory: 96Mi}
+  limits: {memory: 192Mi}   # no CPU limit: it would throttle and add latency
+monitoring:
+  enabled: true
+  namespace: monitoring
+alerts:
+  errorRatio: 0.05
+  p95Seconds: 0.3
