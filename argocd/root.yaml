@@ -1,0 +1,19 @@
+# The only thing applied by hand. Everything else is created from Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/aminesk12/k8s-gitops-platform
+    targetRevision: main
+    path: argocd/apps
+    helm:
+      parameters:
+        - {name: revision, value: main}
+  destination: {server: https://kubernetes.default.svc, namespace: argocd}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 1m}}

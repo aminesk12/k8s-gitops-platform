@@ -1,0 +1,4 @@
+apiVersion: v2
+name: platform-apps
+description: Every Argo CD application of the platform
+version: 1.0.0

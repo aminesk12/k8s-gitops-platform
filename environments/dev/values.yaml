@@ -1,0 +1,3 @@
+# One pod is enough to try a change.
+environment: dev
+replicas: 1

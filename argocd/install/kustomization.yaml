@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+patches:
+  - path: argocd-cm.yaml
+  # Not used here: single sign-on and notifications
+  - target: {kind: Deployment, name: argocd-(dex-server|notifications-controller)}
+    patch: |
+      - {op: add, path: /spec/replicas, value: 0}

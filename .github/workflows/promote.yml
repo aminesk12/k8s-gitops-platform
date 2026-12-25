@@ -1,0 +1,24 @@
+name: Promote dev to prod
+# Prepares the change only. A person reviews and merges it: that merge is the deployment.
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main}
+      - run: |
+          tag=$(sed -n 's/^  tag: "\(.*\)"/\1/p' environments/dev/image.yaml)
+          sed -i "s/^  tag: .*/  tag: \"$tag\"/" environments/prod/image.yaml
+          if git diff --quiet; then echo "prod already runs $tag" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git switch -c promote/$tag
+          git commit -am "Promote $tag to prod"
+          git push --force -u origin promote/$tag
+          echo "[Open the promotion pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...promote/$tag?expand=1)" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,3 @@
+# Written by the "Deploy to dev" job. Do not edit by hand.
+image:
+  tag: "bootstrap"

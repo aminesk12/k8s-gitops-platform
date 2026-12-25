@@ -1,0 +1,29 @@
+{{- range .Values.environments }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: headway-{{ . }}
+  namespace: argocd
+  annotations: {argocd.argoproj.io/sync-wave: "1"}
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: platform
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: {{ $.Values.revision | quote }}
+    path: charts/headway-api
+    helm:
+      valueFiles:
+        - ../../environments/{{ . }}/values.yaml
+        - ../../environments/{{ . }}/image.yaml
+  destination: {server: https://kubernetes.default.svc, namespace: headway-{{ . }}}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+    managedNamespaceMetadata:
+      labels:
+        # Kubernetes itself refuses any pod that is not hardened
+        pod-security.kubernetes.io/enforce: restricted
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 1m}}
+{{- end }}
