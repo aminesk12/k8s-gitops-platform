@@ -38,7 +38,14 @@ jobs:
             helm lint --strict charts/headway-api "${args[@]}" >&2   # keep it out of the file
             helm template headway-$env charts/headway-api -n headway-$env "${args[@]}"
           done > rendered.yaml
-          docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -kubernetes-version 1.37.0 -ignore-missing-schemas - < rendered.yaml
+          # No public schema exists for the two Prometheus types, so don't look for one.
+          # Three tries, because the other schemas are downloaded.
+          for i in 1 2 3; do
+            docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -kubernetes-version 1.37.0 \
+              -skip ServiceMonitor,PrometheusRule - < rendered.yaml && exit 0
+            sleep 10
+          done
+          exit 1
       - name: Scan the manifests for insecure settings
         run: docker run --rm -v "$PWD:/src:ro" $TRIVY config --severity HIGH,CRITICAL --exit-code 1 /src
 
