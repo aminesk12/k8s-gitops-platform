@@ -25,8 +25,8 @@ curl -fsS localhost:8002/ | grep -q '"environment":"prod"'
 
 step "Argo CD undoes a manual change"
 kubectl -n headway-dev scale deployment/headway-api --replicas=3
-kubectl -n headway-dev set env deployment/headway-api HACKED=yes
-reverted() { [ "$(kubectl -n headway-dev get deploy headway-api -o jsonpath='{.spec.replicas}{.spec.template.spec.containers[0].env[*].name}')" = "1APP_ENVIRONMENT" ]; }
+kubectl -n headway-dev set env deployment/headway-api APP_ENVIRONMENT=hacked
+reverted() { [ "$(kubectl -n headway-dev get deploy headway-api -o jsonpath='{.spec.replicas}{.spec.template.spec.containers[0].env[0].value}')" = "1dev" ]; }
 retry 30 reverted
 
 step "Kubernetes refuses a pod that is not hardened"
